@@ -4,6 +4,7 @@
 //   cli seed                          (re)apply idempotent core seed data
 //   cli create-doctype --name "X" --field title:Data --field status:Select:Open|Closed [--single]
 //   cli create-user <email> <password> [--full-name "Name"] [--roles "System Manager,All"]
+//   cli set-password <user>           NEW_PASSWORD=... sets/rotates a password
 //   cli console                       REPL with the row API in scope
 import { sql } from './db'
 import { createTable } from './doctype-engine'
@@ -11,6 +12,7 @@ import { getDoc, saveDoc } from './document'
 import { getList } from './query'
 import { getMeta } from './meta'
 import { setUserPassword } from './auth'
+import { adminPasswordDecision, isProduction } from './production-guard'
 import { runMigrations } from './migrate'
 import { runPatches } from './patches'
 import { patches } from '../patches/index'
@@ -84,6 +86,20 @@ async function cmdCreateUser(
   console.log(`created user ${email}${roles.length ? ` with roles: ${roles.join(', ')}` : ''}`)
 }
 
+// Set or rotate a user's password (break-glass over `railway ssh`). The new
+// password comes from NEW_PASSWORD, never argv: argv lands in shell history
+// and the process list. Production applies the Administrator password rule.
+async function cmdSetPassword(positional: string[]) {
+  const [user] = positional
+  const password = process.env.NEW_PASSWORD?.trim()
+  if (!user || !password) throw new Error('usage: NEW_PASSWORD=... cli set-password <user>')
+  if (isProduction()) adminPasswordDecision({ NODE_ENV: 'production', ADMIN_PASSWORD: password })
+  const [exists] = await sql`select 1 from "user" where name = ${user}`
+  if (!exists) throw new Error(`no such user: ${user}`)
+  await setUserPassword(user, password)
+  console.log(`password set for ${user}`)
+}
+
 async function cmdSeed() {
   // Core seed migrations are written idempotently (ensureTable/ensureDoc),
   // so re-running them is a safe "seed" that repairs missing core data.
@@ -148,11 +164,14 @@ async function main() {
     case 'create-user':
       await cmdCreateUser(positional, flags)
       break
+    case 'set-password':
+      await cmdSetPassword(positional)
+      break
     case 'console':
       await cmdConsole()
       break
     default:
-      console.log('usage: cli <migrate|patches|seed|create-doctype|create-user|console> [...]')
+      console.log('usage: cli <migrate|patches|seed|create-doctype|create-user|set-password|console> [...]')
       process.exitCode = cmd ? 1 : 0
   }
   await sql.end()

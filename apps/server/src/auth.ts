@@ -1,4 +1,5 @@
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
+import { jwtSecret } from './production-guard'
 import { sign, verify } from 'hono/jwt'
 import { sql } from './db'
 import { AppError } from './errors'
@@ -8,7 +9,7 @@ import { logActivity } from './audit'
 // API-004: email/password login issuing a JWT; every API call (except
 // /api/ping and /api/login) must carry it. Passwords are scrypt-hashed.
 
-const JWT_SECRET = process.env.JWT_SECRET ?? 'dev-secret-change-me'
+const JWT_SECRET = jwtSecret()
 
 // 32-byte key + 16-byte salt fits the varchar(140) Data column (97 chars).
 export function hashPassword(password: string): string {
