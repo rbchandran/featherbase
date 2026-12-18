@@ -221,7 +221,14 @@ export async function loadMatchInputs(tx: Sql, invoice: Row, lines: InvoiceLineI
                where upper(regexp_replace(gstin, '[^A-Za-z0-9]', '', 'g')) = ${gstin} limit 1`
     : []
   const poLines = invoice.po_number
-    ? (await tx`select * from iv_po_line where po_number = ${String(invoice.po_number).trim()} order by po_line_no, name`).map(
+    ? // FOR UPDATE serializes every match on this PO: a concurrent submit or
+      // approve waits here until the other commits, and its reservation
+      // query below then sees the quantity that one reserved (READ
+      // COMMITTED takes a fresh snapshot per statement). Without it two
+      // submits could both pass against the same received quantity.
+      (await tx`select * from iv_po_line where po_number = ${String(invoice.po_number).trim()} order by name for update`)
+        .sort((a, b) => Number(a.po_line_no ?? 0) - Number(b.po_line_no ?? 0) || String(a.name).localeCompare(String(b.name)))
+        .map(
         (p): PoLine => ({
           name: p.name as string,
           po_number: p.po_number as string,

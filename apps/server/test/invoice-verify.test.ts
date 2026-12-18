@@ -4,7 +4,7 @@
 import { describe, expect } from 'vitest'
 import { test } from './pg-test'
 import type { TestClient } from 'feather-testing-postgres'
-import { installApp } from '../src/apps'
+import { installApp, uninstallApp } from '../src/apps'
 import { sql } from '../src/db'
 import { fiscalYear, matchInvoice } from '../src/sample-apps/invoice-verify/match'
 import { IV_ROLES } from '../src/sample-apps/invoice-verify'
@@ -12,9 +12,14 @@ import { IV_ROLES } from '../src/sample-apps/invoice-verify'
 const enc = encodeURIComponent
 const T = 'IV Invoice'
 
+// Always a fresh install inside the test's rolled-back transaction: a dev
+// database may already have the app installed (e.g. from a manual e2e run),
+// and "already installed" in the database does not mean its hooks are wired
+// in this test process.
 async function install() {
   const [have] = await sql`select 1 from installed_app where name = 'invoice-verify'`
-  if (!have) await installApp('invoice-verify')
+  if (have) await uninstallApp('invoice-verify')
+  await installApp('invoice-verify')
 }
 
 type Inv = {
@@ -83,13 +88,17 @@ describe('Invoice Verify: install', () => {
     expect(ex.map((e) => e.owner_team)).toEqual(expect.arrayContaining(['Receiving', 'Procurement', 'Tax']))
   })
 
-  test('uninstall removes the tables, the launcher page and the roles', async () => {
+  test('uninstall removes the tables, the launcher page and every role nobody holds', async () => {
     await install()
-    const { uninstallApp } = await import('../src/apps')
     await uninstallApp('invoice-verify')
     expect(await sql`select 1 from table_def where name like 'IV %'`).toHaveLength(0)
     expect(await sql`select 1 from home_page where name = 'invoice-verify'`).toHaveLength(0)
-    expect(await sql`select 1 from role where name like 'IV %'`).toHaveLength(0)
+    // A role still held by a user outlives the app (shared roles); every
+    // role nobody holds is gone.
+    expect(
+      await sql`select 1 from role r where r.name like 'IV %'
+                and not exists (select 1 from has_role h where h.role = r.name)`,
+    ).toHaveLength(0)
   })
 })
 
