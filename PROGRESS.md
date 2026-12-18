@@ -1,5 +1,47 @@
 # Progress Log
 
+## 2026-12-18 (later) — P0 fixes before merge review, and the deployment audit
+
+**P0 1 — concurrent approvals could over-commit a GRN (fixed).** Reproduced
+on the running server: two 100-unit invoices submitted at the same moment
+against 170 eligible units both went through, reserving 210 on a GRN that
+received 200 (20 already billed). `loadMatchInputs` now takes
+`SELECT … FOR UPDATE` on the invoice's PO lines, so every match on a PO runs
+one at a time, and the reservation query (a fresh READ COMMITTED snapshot)
+sees the winner's quantity. Re-run five times after the fix: exactly one
+submit wins each time and reservations never exceed what was received.
+
+**P0 2 — published credential defaults on hosted instances (fixed).** With
+`NODE_ENV=production` (set by the image), `src/production-guard.ts` makes the
+server refuse to start without a 32+ character `JWT_SECRET`. Before, it fell
+back to `dev-secret-change-me`, which is in this public repo, so anyone
+could mint an Administrator session. Migration 0006 now leaves Administrator
+password login locked when `ADMIN_PASSWORD` is unset (it was `admin`, which
+is how featherbase-dev ended up with a public password), and fails the
+release on a weak one. New `NEW_PASSWORD=… cli set-password <user>`.
+Development is unchanged. Verified against a scratch database in production
+mode: boot refused, Administrator locked, weak password refused by both the
+CLI and the release, a strong one accepted.
+`test/production-guard.test.ts`.
+
+**Test helper.** `invoice-verify.test.ts` now reinstalls the app inside each
+sandbox. Once the app was installed in the dev database, "already
+installed" skipped the install and left the hooks unwired in the test
+process.
+
+**Deployment audit** → `docs/design/invoice-verify-deployment.md`.
+featherbase-dev's domain answers Railway's "Application not found" (deleted
+or domain removed; the dashboard would tell which). **Active development is
+upstream in `feather-tools/featherbase`**: the promote branch is 6,324
+commits ahead of this repo's `main`, and no Railway service reports
+deployments from this repo. The doc proposes an isolated Railway project
+that deploys this feature branch, with its own Postgres and generated
+secrets.
+
+**Next.** Port Invoice Verify to upstream's app-package format and open the
+PR in `feather-tools/featherbase`, where PR environments give it an
+isolated instance automatically.
+
 ## 2026-12-18 — Invoice Verify: an installable P2P invoice-verification app
 
 **What.** `apps/server/src/sample-apps/invoice-verify/` ports the standalone
