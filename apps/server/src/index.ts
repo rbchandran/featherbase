@@ -34,7 +34,7 @@ import './actions/source-actions'
 import './actions/row-connections'
 import './actions/collection-aggregate'
 import { renderPdf, renderPrintHtml } from './print'
-import { availableActions, currentState, getActiveWorkflow } from './workflow'
+import { availableActions, currentState, getActiveWorkflow, rowActors } from './workflow'
 import { reapplyCustomFields } from './custom-fields'
 import { enqueue, loadJobs, retryJob, startWorker } from './jobs'
 import { attachRealtime, publishDocEvent, publishUserEvent } from './realtime'
@@ -911,7 +911,9 @@ app.get('/api/workflow/:doctype/:name', async (c) => {
   return c.json({
     workflow: wf.name,
     state,
-    actions: availableActions(wf, state, roles, doc).map((t) => ({ action: t.action, next_state: t.next_state })),
+    actions: availableActions(
+      wf, state, roles, doc, who(c), await rowActors(doctype, c.req.param('name'), doc),
+    ).map((t) => ({ action: t.action, next_state: t.next_state })),
   })
 })
 
