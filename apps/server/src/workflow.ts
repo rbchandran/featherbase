@@ -9,6 +9,7 @@ import { queueEmail } from './email'
 import { evaluateEmailRules } from './email-rules'
 import { publishDocEvent } from './realtime'
 import { evalCondition } from './server-scripts'
+import { runHooks } from './controllers'
 
 // WF-001/002/003: workflow definition, execution, and server-side
 // transition enforcement.
@@ -28,6 +29,10 @@ export interface WorkflowTransition {
   // A boolean expression over `row` that must hold for the transition to be
   // available and applied. Empty = always allowed.
   condition?: string | null
+  // Segregation of duties: false refuses the transition to the row's creator
+  // and to whoever performed the transition into the current state. Null /
+  // undefined / true = no restriction (the historical behaviour).
+  allow_self_approval?: boolean | null
 }
 export interface Workflow {
   name: string
@@ -60,6 +65,18 @@ async function hasWorkflowSchema(): Promise<boolean> {
   return workflowSchemaReady
 }
 
+// allow_self_approval arrives in 0069 — later than state_field, so probe it
+// separately (positive cached, as above).
+let selfApprovalReady = false
+async function hasSelfApprovalColumn(): Promise<boolean> {
+  if (selfApprovalReady) return true
+  const [row] = await sql`
+    select 1 as ok from information_schema.columns
+    where table_name = 'workflow_transition' and column_name = 'allow_self_approval'`
+  selfApprovalReady = Boolean(row)
+  return selfApprovalReady
+}
+
 // The active workflow for a Table (at most one), with its child rows.
 export async function getActiveWorkflow(table: string): Promise<Workflow | null> {
   if (!(await hasWorkflowSchema())) return null
@@ -71,9 +88,14 @@ export async function getActiveWorkflow(table: string): Promise<Workflow | null>
   const states = await sql<WorkflowState[]>`
     select state, target_status from workflow_document_state
     where parent = ${wf.name as string} and parenttype = 'Workflow' order by position`
-  const transitions = await sql<WorkflowTransition[]>`
-    select state, action, next_state, allowed, "condition" from workflow_transition
-    where parent = ${wf.name as string} and parenttype = 'Workflow' order by position`
+  const transitions = (await hasSelfApprovalColumn())
+    ? await sql<WorkflowTransition[]>`
+        select state, action, next_state, allowed, "condition", allow_self_approval
+        from workflow_transition
+        where parent = ${wf.name as string} and parenttype = 'Workflow' order by position`
+    : await sql<WorkflowTransition[]>`
+        select state, action, next_state, allowed, "condition" from workflow_transition
+        where parent = ${wf.name as string} and parenttype = 'Workflow' order by position`
   return {
     name: wf.name as string,
     ref_table: wf.ref_table as string,
@@ -141,6 +163,42 @@ export function currentState(wf: Workflow, row: Record<string, unknown>): string
   return wf.states[0]?.state ?? ''
 }
 
+// Who a self-approval check compares against: the row's creator and the
+// actor of the most recent workflow action on it (the transition that brought
+// it into its current state).
+export interface RowActors {
+  creator: string | null
+  lastActor: string | null
+}
+
+export async function rowActors(
+  table: string,
+  name: string,
+  row: Record<string, unknown>,
+): Promise<RowActors> {
+  const [last] = await sql`
+    select actor from workflow_action
+    where ref_table = ${table} and ref_name = ${name}
+    order by created_at desc, name desc limit 1`
+  return {
+    creator: (row.created_by as string | null) ?? null,
+    lastActor: (last?.actor as string | null) ?? null,
+  }
+}
+
+// True when `user` may not take transition `t` because it forbids self-
+// approval and the user made or last moved this row. Applies to every user,
+// Administrator included: segregation of duties is a property of who acted,
+// not a permission a privileged role can waive.
+export function isSelfApproval(
+  t: WorkflowTransition,
+  user: string | undefined,
+  actors: RowActors | undefined,
+): boolean {
+  if (t.allow_self_approval !== false || !user || !actors) return false
+  return user === actors.creator || user === actors.lastActor
+}
+
 // Transitions available from a state for a user holding the given roles.
 // Administrator / System Manager bypass the ROLE gate, but the CONDITION gate
 // still applies to everyone (a condition is a property of the row, not the
@@ -150,12 +208,15 @@ export function availableActions(
   state: string,
   roles: string[],
   row?: Record<string, unknown>,
+  user?: string,
+  actors?: RowActors,
 ): WorkflowTransition[] {
   const roleSet = new Set(roles)
   const privileged = roleSet.has('Administrator') || roleSet.has('System Manager')
   return wf.transitions.filter((t) => {
     if (t.state !== state) return false
     if (!privileged && !roleSet.has(t.allowed)) return false
+    if (isSelfApproval(t, user, actors)) return false
     if (row && !evalCondition(t.condition, row, `${t.state}→${t.action}`)) return false
     return true
   })
@@ -189,6 +250,12 @@ export async function applyWorkflowAction(
       `Your roles cannot perform "${action}" (requires ${transition.allowed})`,
     )
 
+  if (isSelfApproval(transition, user, await rowActors(table, name, row)))
+    throw new AppError(
+      'PermissionError',
+      `Action "${action}" needs a different user: you created this row or performed its previous step`,
+    )
+
   // Conditional transitions: the condition is a property of the ROW, so it
   // is enforced for everyone (Administrator included) and independently of the
   // UI — a transition whose condition is false cannot be applied even by API.
@@ -201,25 +268,42 @@ export async function applyWorkflowAction(
   const target = wf.states.find((s) => s.state === transition.next_state)
   const status = target ? target.target_status : ((row.status as 'draft' | 'submitted' | 'cancelled') ?? 'draft')
 
-  // Persist via a direct update (bypasses the submitted-row write lock — a
-  // workflow legitimately moves a submitted row between states/statuses).
-  await sql`
-    update ${sql(tableName(table))}
-    set ${sql(field)} = ${transition.next_state}, status = ${status}, updated_at = now()
-    where name = ${name}`
+  // before_transition hooks, the state change and the audit row commit
+  // together: a hook that throws refuses the step and leaves no trace.
+  const meta = await getMeta(table)
+  await sql.begin(async (tx) => {
+    const stx = tx as unknown as typeof sql
+    await runHooks('before_transition', {
+      row,
+      meta,
+      user,
+      isNew: false,
+      tx: stx,
+      transition: { action, from, to: transition.next_state },
+    })
+    // Persist via a direct update (bypasses the submitted-row write lock — a
+    // workflow legitimately moves a submitted row between states/statuses).
+    await stx`
+      update ${stx(tableName(table))}
+      set ${stx(field)} = ${transition.next_state}, status = ${status}, updated_at = now()
+      where name = ${name}`
 
-  await sql`
-    insert into workflow_action ${sql({
-      name: randomBytes(5).toString('hex'),
-      created_by: user,
-      updated_by: user,
-      ref_table: table,
-      ref_name: name,
-      action,
-      from_state: from,
-      to_state: transition.next_state,
-      actor: user,
-    })}`
+    await stx`
+      insert into workflow_action ${stx({
+        name: randomBytes(5).toString('hex'),
+        // Clock time, not the column default: now() is fixed for a whole
+        // transaction, and rowActors orders by this to find the last actor.
+        created_at: new Date(),
+        created_by: user,
+        updated_by: user,
+        ref_table: table,
+        ref_name: name,
+        action,
+        from_state: from,
+        to_state: transition.next_state,
+        actor: user,
+      })}`
+  })
 
   // WF-004: entering a state that still has outgoing transitions means the
   // row is now pending someone's action. Email every user who could take

@@ -21,6 +21,8 @@ export interface HookContext {
   user: string
   isNew: boolean
   tx: typeof sql
+  // Set for before_transition only: the workflow step about to be applied.
+  transition?: { action: string; from: string; to: string }
 }
 
 export type Hook = (ctx: HookContext) => void | Promise<void>
@@ -38,6 +40,14 @@ export const HOOK_EVENTS = [
   'before_cancel',
   'on_cancel',
   'on_trash',
+  // Fired by applyWorkflowAction inside its transaction, after the role,
+  // self-approval and condition gates pass and BEFORE the state changes
+  // (Frappe's before_transition). A workflow step bypasses the save
+  // lifecycle, so this is where a controller re-checks live state (e.g. a
+  // match result that other rows' approvals may have made stale) — a thrown
+  // error refuses the step. ctx.transition names the step; ctx.row is the
+  // row as currently stored; writes through ctx.tx commit with the step.
+  'before_transition',
   // Runs AFTER the control-DB transaction commits (insert, update and
   // delete alike). The only event where a cache may be invalidated: an
   // in-transaction invalidation can be repopulated from the pre-commit

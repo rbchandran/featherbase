@@ -34,7 +34,7 @@ import './actions/source-actions'
 import './actions/row-connections'
 import './actions/collection-aggregate'
 import { renderPdf, renderPrintHtml } from './print'
-import { availableActions, currentState, getActiveWorkflow } from './workflow'
+import { availableActions, currentState, getActiveWorkflow, rowActors } from './workflow'
 import { reapplyCustomFields } from './custom-fields'
 import { enqueue, loadJobs, retryJob, startWorker } from './jobs'
 import { attachRealtime, publishDocEvent, publishUserEvent } from './realtime'
@@ -58,6 +58,7 @@ import { registerApp, loadInstalledApps, installApp, installAppFromManifest, uni
 import { createSite, listSites, resolveSite, siteCreateDoctype, siteListDoctypes, siteCreateUser, siteListUsers } from './tenancy'
 import helloCrm from './sample-apps/hello-crm'
 import helpdesk from './sample-apps/helpdesk'
+import invoiceVerify from './sample-apps/invoice-verify'
 import { loadScriptReports, runScriptReport, scriptReportMeta } from './script-report'
 import { randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'
@@ -76,6 +77,9 @@ registerApp(helloCrm)
 // Registered, NOT installed: a fresh deployment has zero helpdesk tables
 // until POST /api/install_app { name: 'helpdesk' } (PLAT-006, #78).
 registerApp(helpdesk)
+// Invoice Verify (purchase-to-pay invoice verification): registered, NOT
+// installed — POST /api/install_app { name: 'invoice-verify' }.
+registerApp(invoiceVerify)
 await loadInstalledApps()
 
 type Env = { Variables: { user: SessionUser } }
@@ -911,7 +915,9 @@ app.get('/api/workflow/:doctype/:name', async (c) => {
   return c.json({
     workflow: wf.name,
     state,
-    actions: availableActions(wf, state, roles, doc).map((t) => ({ action: t.action, next_state: t.next_state })),
+    actions: availableActions(
+      wf, state, roles, doc, who(c), await rowActors(doctype, c.req.param('name'), doc),
+    ).map((t) => ({ action: t.action, next_state: t.next_state })),
   })
 })
 

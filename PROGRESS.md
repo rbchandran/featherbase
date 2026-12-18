@@ -1,5 +1,122 @@
 # Progress Log
 
+## 2026-12-18 (later) — P0 fixes before merge review, and the deployment audit
+
+**P0 1 — concurrent approvals could over-commit a GRN (fixed).** Reproduced
+on the running server: two 100-unit invoices submitted at the same moment
+against 170 eligible units both went through, reserving 210 on a GRN that
+received 200 (20 already billed). `loadMatchInputs` now takes
+`SELECT … FOR UPDATE` on the invoice's PO lines, so every match on a PO runs
+one at a time, and the reservation query (a fresh READ COMMITTED snapshot)
+sees the winner's quantity. Re-run five times after the fix: exactly one
+submit wins each time and reservations never exceed what was received.
+
+**P0 2 — published credential defaults on hosted instances (fixed).** With
+`NODE_ENV=production` (set by the image), `src/production-guard.ts` makes the
+server refuse to start without a 32+ character `JWT_SECRET`. Before, it fell
+back to `dev-secret-change-me`, which is in this public repo, so anyone
+could mint an Administrator session. Migration 0006 now leaves Administrator
+password login locked when `ADMIN_PASSWORD` is unset (it was `admin`, which
+is how featherbase-dev ended up with a public password), and fails the
+release on a weak one. New `NEW_PASSWORD=… cli set-password <user>`.
+Development is unchanged. Verified against a scratch database in production
+mode: boot refused, Administrator locked, weak password refused by both the
+CLI and the release, a strong one accepted.
+`test/production-guard.test.ts`.
+
+**Test helper.** `invoice-verify.test.ts` now reinstalls the app inside each
+sandbox. Once the app was installed in the dev database, "already
+installed" skipped the install and left the hooks unwired in the test
+process.
+
+**Deployment audit** → `docs/design/invoice-verify-deployment.md`.
+featherbase-dev's domain answers Railway's "Application not found" (deleted
+or domain removed; the dashboard would tell which). **Active development is
+upstream in `feather-tools/featherbase`**: the promote branch is 6,324
+commits ahead of this repo's `main`, and no Railway service reports
+deployments from this repo. The doc proposes an isolated Railway project
+that deploys this feature branch, with its own Postgres and generated
+secrets.
+
+**Next.** Port Invoice Verify to upstream's app-package format and open the
+PR in `feather-tools/featherbase`, where PR environments give it an
+isolated instance automatically.
+
+## 2026-12-18 — Invoice Verify: an installable P2P invoice-verification app
+
+**What.** `apps/server/src/sample-apps/invoice-verify/` ports the standalone
+JEYARAMA Invoice Verify HTML prototype to a Featherbase app: IV Vendor,
+IV PO Line (PO + GRN quantity), IV Article Alias, IV Invoice (+ IV Invoice
+Line), and an IV Exception workbench. Registered at boot, **not installed**:
+`POST /api/install_app {"name":"invoice-verify"}`. Demo masters and six
+demo invoices install with it, already matched.
+
+- **Match runs on the server** (`match.ts`, pure + unit-tested;
+  `hooks.ts` wires it). On every save the controller computes match status,
+  eligible value, variance and per-line results into read-only columns,
+  and rewrites the invoice's IV Exception rows (owner team + SLA:
+  Immediate for duplicate/bank/blocked/rate-anomaly, otherwise 24h).
+- **Workflow** on `invoice_state`: Review → Submitted → Approved → Posted →
+  Paid, plus Return to Maker and Reject (checker only — the maker can't
+  reject on their own any more). Submitted and later stages are locked
+  against edits.
+- **Access is restricted**: three roles (IV AP Maker / IV Finance Checker /
+  IV Finance Controller), no grant to `All`, and a launcher page only
+  holders of those roles can see. To let someone in, give their User one or
+  more IV roles. Masters are read-only to every IV role; an Administrator
+  maintains the demo master until a live ERP feed replaces it.
+
+**Platform pieces it needed** (all generic, all tested):
+1. `allow_self_approval` on Workflow Transition (migration 0069). When
+   false, the transition is hidden from and refused to the row's creator
+   and to whoever made the previous step. This binds Administrator too.
+   `test/workflow-self-approval.test.ts`.
+2. `before_transition` hook. It runs inside the workflow step, which is now
+   one transaction with its audit row. Invoice Verify uses it to re-match
+   against live data on every forward step, because quantity is reserved
+   from Submitted onward and a stored match can go stale.
+   `test/app-launcher-transition.test.ts`.
+3. App manifest `home_page`: the app's own curated, role-scoped launcher
+   entry. It replaces the auto module page and is removed on uninstall.
+4. `workflow_action.created_at` is now stamped from the clock. `now()` is
+   fixed for a whole transaction, which made "last actor" ambiguous.
+5. Uninstall no longer deletes fixture rows on the app's own tables one by
+   one, because those tables are dropped anyway. Before this, references
+   between app tables blocked uninstall.
+
+**Verified.** `test/invoice-verify.test.ts` (14 tests: install/uninstall,
+demo outcomes, outsider 403 + hidden launcher, client can't forge computed
+columns, full maker→checker→controller path, own-invoice approval refused
+even with all three roles, quantity double-use refused by the live
+re-match, alias mapping, pure rules). Full server suite: 618 tests. The
+only failure left is `sources-csv` "failed write never poisons the parse
+cache"; it also fails on a clean tree, because the container runs as root
+and root ignores chmod. The PDF/thumbnail tests need
+`CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` here.
+End to end on the running server: installed over HTTP, created
+maker/checker/controller/outsider users, drove an invoice Review→Paid over
+HTTP (Workflow Action trail shows three different actors), then checked in
+Playwright: launcher visible to the maker and absent for the outsider, the
+outsider's direct URL refused, workflow buttons shown only when the
+invoice is clean, dashboard counts correct.
+
+**Gotchas.** Int columns are `bigint` and reach workflow conditions as
+strings, so write `Number(doc.x) === 0`, not `doc.x === 0`. Never round-trip
+a `Date` through `String()` in hooks, because it drops the milliseconds (it
+hid duplicates created in the same second). This container can't fetch
+the git-pinned `feather-testing-postgres` tarball (codeload 403), so I
+installed it from a local clone of the pinned commit. That change was
+**not** committed.
+
+**Next.** (a) OCR / file extraction job feeding the invoice header and
+lines (Phase 2). (b) Live PO/GRN/vendor feed through a Data Source to
+replace the demo master (Phase 3). (c) Tolerances in a Settings table owned
+by the Finance Controller. (d) Set System Settings currency to INR on the
+target instance (the form shows `$`). (e) Granting Dashboard/File/Comment/
+Version read to IV roles also lists those platform tables on their System
+page. That's harmless but noisy; per-row Dashboard visibility would be
+cleaner. (f) Row locking on Approve for truly concurrent approvals.
+
 ## 2026-08-02 — NAV-002: server-side relationship joins ('related' filter)
 
 The follow-up noted on #100/#102: the join between Explore panes (and behind

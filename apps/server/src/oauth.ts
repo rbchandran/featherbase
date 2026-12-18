@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import { jwtSecret } from './production-guard'
 import { sql } from './db'
 import { AppError } from './errors'
 import { saveDoc, getDoc } from './document'
@@ -9,7 +10,7 @@ import { saveDoc, getDoc } from './document'
 // exchanges for the user's identity. The same handlers would drive real Google
 // once credentials are set; only `authorizeUrl`/`exchange` differ.
 
-const SECRET = process.env.JWT_SECRET ?? 'dev-secret-change-me'
+const SECRET = jwtSecret()
 
 // Real Google is used only when a client id is configured; otherwise mock.
 export function isMockProvider(): boolean {

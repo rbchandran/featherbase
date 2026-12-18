@@ -1,4 +1,5 @@
 import { mkdirSync } from 'node:fs'
+import { jwtSecret } from './production-guard'
 import { readFile, unlink, writeFile } from 'node:fs/promises'
 import { join, dirname, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -65,7 +66,7 @@ export async function deleteStored(fileUrl: string): Promise<void> {
 // linked document, we mint a short-lived HMAC signature bound to the exact
 // file path and an expiry, so the URL works in an <img>/<a> with no session
 // header and cannot be reused for a different file or after it expires.
-const URL_SECRET = process.env.FILE_URL_SECRET ?? process.env.JWT_SECRET ?? 'dev-secret-change-me'
+const URL_SECRET = process.env.FILE_URL_SECRET?.trim() || jwtSecret()
 const DEFAULT_TTL_SECONDS = 300
 
 function signature(fileUrl: string, expires: number): string {
