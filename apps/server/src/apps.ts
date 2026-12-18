@@ -83,8 +83,27 @@ export interface AppSource {
   }
 }
 
+// The app's launcher entry: a curated Home Page in the Admin sidebar, created
+// on install and removed on uninstall. `roles` scopes who SEES the entry
+// (navigation only — table access is still the Permission grants); an empty
+// or missing list shows it to everyone. When declared, the app's tables are
+// NOT auto-appended to a module page: the launcher is the curated
+// navigation, so its links are exactly the ones listed here.
+export interface AppHomePage {
+  name: string
+  label: string
+  icon?: string
+  module?: string
+  sequence?: number
+  roles?: string[]
+  links: { label: string; type?: 'Link' | 'Card Break'; link_to?: string }[]
+  shortcuts?: { label: string; type?: string; link_to: string }[]
+}
+
 export interface AppManifest {
   name: string
+  // The app's own entry in the sidebar launcher.
+  home_page?: AppHomePage
   // Data Sources this app connects, and the relations it reflects from them.
   // Materialized FIRST — the app's own tables may be bound to them.
   sources?: AppSource[]
@@ -318,6 +337,31 @@ async function teardownFixtures(fixtures: FixtureRef[]): Promise<void> {
   }
 }
 
+// Create the app's launcher Home Page through the normal save lifecycle.
+// Recorded in the fixture ledger so uninstall removes it; a page of the same
+// name that predates the app is adopted as-is and not recorded (fixture
+// discipline).
+async function provisionHomePage(page: AppHomePage): Promise<FixtureRef[]> {
+  const [have] = await sql`select 1 from home_page where name = ${page.name}`
+  if (have) return []
+  await saveDoc(
+    'Home Page',
+    {
+      name: page.name,
+      label: page.label,
+      icon: page.icon ?? null,
+      module: page.module ?? page.label,
+      sequence: page.sequence ?? 50,
+      roles: (page.roles ?? []).map((role) => ({ role })),
+      links: page.links.map((l) => ({ label: l.label, type: l.type ?? 'Link', link_to: l.link_to ?? null })),
+      shortcuts: page.shortcuts ? JSON.stringify(page.shortcuts) : null,
+    },
+    'Administrator',
+    'insert',
+  )
+  return [{ table: 'Home Page', name: page.name }]
+}
+
 export async function isInstalled(name: string): Promise<boolean> {
   const [row] = await sql`select 1 from installed_app where name = ${name}`
   return Boolean(row)
@@ -414,10 +458,14 @@ async function materialize(manifest: AppManifest, stored: unknown): Promise<Inst
     created.push(meta.name)
     // #80: app tables group under the app's own module in navigation, same
     // as builder-created tables — the module's home page is created on
-    // demand and the table's link appended.
-    if (meta.kind !== 'sub_table') await ensureHomePageForTable(meta.name, meta.module)
+    // demand and the table's link appended. An app that declares its own
+    // launcher page curates navigation itself instead.
+    if (meta.kind !== 'sub_table' && !manifest.home_page)
+      await ensureHomePageForTable(meta.name, meta.module)
   }
   const access = await provisionAccess(manifest)
+  // The launcher page links tables and names roles, so it comes after both.
+  const launcher = manifest.home_page ? await provisionHomePage(manifest.home_page) : []
   // Wire its doc_events, scheduler jobs, and method overrides BEFORE the
   // fixtures materialize, so fixture saves run under the app's own hooks the
   // same way any later save would. (A declarative manifest has none of these
@@ -426,7 +474,7 @@ async function materialize(manifest: AppManifest, stored: unknown): Promise<Inst
   await ensureSchedulerJobs(manifest)
   let fixtures: FixtureRef[]
   try {
-    fixtures = await provisionFixtures(manifest)
+    fixtures = [...launcher, ...(await provisionFixtures(manifest))]
   } catch (err) {
     // A fixture that fails validation aborts the install; unwire the hooks so
     // a half-installed app leaves no live code behind. (Created tables/roles
@@ -509,9 +557,33 @@ const appSourceSchema = z
   })
   .strict()
 
+const appHomePageSchema = z
+  .object({
+    name: z.string().min(1),
+    label: z.string().min(1),
+    icon: z.string().optional(),
+    module: z.string().optional(),
+    sequence: z.number().int().optional(),
+    roles: z.array(z.string().min(1)).optional(),
+    links: z.array(
+      z
+        .object({
+          label: z.string(),
+          type: z.enum(['Link', 'Card Break']).optional(),
+          link_to: z.string().optional(),
+        })
+        .strict(),
+    ),
+    shortcuts: z
+      .array(z.object({ label: z.string(), type: z.string().optional(), link_to: z.string() }).strict())
+      .optional(),
+  })
+  .strict()
+
 const declarativeManifestSchema = z
   .object({
     name: z.string().min(1),
+    home_page: appHomePageSchema.optional(),
     sources: z.array(appSourceSchema).optional(),
     tables: z.array(z.unknown()).optional(),
     roles: z.array(z.string().min(1)).optional(),
@@ -563,7 +635,11 @@ export async function uninstallApp(name: string): Promise<{ name: string; remove
 
   // Fixture rows go first — reverse declaration order, and before the app's
   // tables drop, since a fixture may live on (or reference) an app table.
-  await teardownFixtures(asFixtureRefs(row.fixtures))
+  // Rows on the app's OWN tables are not deleted one by one: those tables
+  // drop wholesale below, and row-wise deletes would trip over references
+  // between app tables (e.g. derived rows pointing at fixture rows).
+  const owned = new Set(tables)
+  await teardownFixtures(asFixtureRefs(row.fixtures).filter((f) => !owned.has(f.table)))
 
   for (const t of tables) {
     const tbl = tableName(t)

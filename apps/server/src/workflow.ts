@@ -9,6 +9,7 @@ import { queueEmail } from './email'
 import { evaluateEmailRules } from './email-rules'
 import { publishDocEvent } from './realtime'
 import { evalCondition } from './server-scripts'
+import { runHooks } from './controllers'
 
 // WF-001/002/003: workflow definition, execution, and server-side
 // transition enforcement.
@@ -267,25 +268,42 @@ export async function applyWorkflowAction(
   const target = wf.states.find((s) => s.state === transition.next_state)
   const status = target ? target.target_status : ((row.status as 'draft' | 'submitted' | 'cancelled') ?? 'draft')
 
-  // Persist via a direct update (bypasses the submitted-row write lock — a
-  // workflow legitimately moves a submitted row between states/statuses).
-  await sql`
-    update ${sql(tableName(table))}
-    set ${sql(field)} = ${transition.next_state}, status = ${status}, updated_at = now()
-    where name = ${name}`
+  // before_transition hooks, the state change and the audit row commit
+  // together: a hook that throws refuses the step and leaves no trace.
+  const meta = await getMeta(table)
+  await sql.begin(async (tx) => {
+    const stx = tx as unknown as typeof sql
+    await runHooks('before_transition', {
+      row,
+      meta,
+      user,
+      isNew: false,
+      tx: stx,
+      transition: { action, from, to: transition.next_state },
+    })
+    // Persist via a direct update (bypasses the submitted-row write lock — a
+    // workflow legitimately moves a submitted row between states/statuses).
+    await stx`
+      update ${stx(tableName(table))}
+      set ${stx(field)} = ${transition.next_state}, status = ${status}, updated_at = now()
+      where name = ${name}`
 
-  await sql`
-    insert into workflow_action ${sql({
-      name: randomBytes(5).toString('hex'),
-      created_by: user,
-      updated_by: user,
-      ref_table: table,
-      ref_name: name,
-      action,
-      from_state: from,
-      to_state: transition.next_state,
-      actor: user,
-    })}`
+    await stx`
+      insert into workflow_action ${stx({
+        name: randomBytes(5).toString('hex'),
+        // Clock time, not the column default: now() is fixed for a whole
+        // transaction, and rowActors orders by this to find the last actor.
+        created_at: new Date(),
+        created_by: user,
+        updated_by: user,
+        ref_table: table,
+        ref_name: name,
+        action,
+        from_state: from,
+        to_state: transition.next_state,
+        actor: user,
+      })}`
+  })
 
   // WF-004: entering a state that still has outgoing transitions means the
   // row is now pending someone's action. Email every user who could take
