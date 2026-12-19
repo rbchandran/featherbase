@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link as RouterLink } from '@tanstack/react-router'
 import { ApiError, api, listResource } from '../lib/api'
+import { exportFileStem, exportGrid, type ExportFormat } from '../lib/export'
 import { NO_COLUMN_TYPES, useMeta } from '../lib/meta'
 import { FilterBar, type Filter } from './ListView'
 
@@ -237,45 +238,8 @@ export function ReportView({
     return out
   }
 
-  function download(blob: Blob, filename: string) {
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = filename
-    a.click()
-    URL.revokeObjectURL(url)
-  }
-
-  // PLAT-007: record the export in the Access Log (fire-and-forget).
-  function logExport(method: string) {
-    void api.post('/api/access_log', { doctype, method }).catch(() => {})
-  }
-
-  function exportCsv() {
-    const quote = (v: string | number) => {
-      const s = String(v)
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
-    }
-    const csv = exportRows()
-      .map((r) => r.map(quote).join(','))
-      .join('\n')
-    download(new Blob([csv], { type: 'text/csv' }), `${doctype.toLowerCase().replace(/\s+/g, '-')}-report.csv`)
-    logExport('csv')
-  }
-
-  async function exportXlsx() {
-    const XLSX = await import('xlsx')
-    const ws = XLSX.utils.aoa_to_sheet(exportRows())
-    const wb = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(wb, ws, 'Report')
-    const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer
-    download(
-      new Blob([buf], {
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      }),
-      `${doctype.toLowerCase().replace(/\s+/g, '-')}-report.xlsx`,
-    )
-    logExport('xlsx')
+  function exportReport(format: ExportFormat) {
+    void exportGrid(doctype, exportRows(), format, exportFileStem(doctype, 'report'))
   }
 
   const bodyRow = (row: Row) => (
@@ -308,10 +272,10 @@ export function ReportView({
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={exportCsv} className="fc-btn" data-testid="export-csv">
+          <button onClick={() => exportReport('csv')} className="fc-btn" data-testid="export-csv">
             CSV
           </button>
-          <button onClick={exportXlsx} className="fc-btn" data-testid="export-xlsx">
+          <button onClick={() => exportReport('xlsx')} className="fc-btn" data-testid="export-xlsx">
             XLSX
           </button>
           <RouterLink

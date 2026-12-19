@@ -1,5 +1,41 @@
 # Progress Log
 
+## 2026-12-19 — List view Export (CSV / Excel)
+
+**Problem.** Users reported export as "disabled". It wasn't greyed out — it was
+absent where they looked: the List view offered **Import** but no **Export**;
+CSV/XLSX existed only on the separate Report (Summary) page.
+
+**Done.**
+- `ListView` gains an **Export** button (CSV / Excel menu, `data-testid`
+  `list-export`, `list-export-csv`, `list-export-xlsx`). It exports **every row
+  matching the current filters and sort**, not just the visible 20-row page —
+  paging through the server's 500-row cap, ceiling 50,000 rows (an inline note
+  asks the user to filter if hit). Columns = the visible columns, in order.
+  Disabled only when there are 0 rows.
+- New `apps/web/src/lib/export.ts` owns CSV escaping, XLSX writing, download
+  and the PLAT-007 Access Log call; `ReportView` now uses it too (one code path).
+- CSV now carries a UTF-8 BOM so Excel renders ₹ / non-Latin text correctly;
+  XLSX keeps numbers numeric; object values (JSON, sub-tables) serialize as JSON.
+
+**Verified.** `e2e/list-export.spec.ts` (new): 25 rows, 20 on screen → CSV and
+XLSX both carry all 25 with escaped commas/quotes, numeric Qty sums correctly,
+both exports land in Access Log; a URL filter narrows the export to 5 rows.
+`report-export`, `listview`, `bulk-actions` specs still pass; web + server
+typecheck clean. Visually checked the menu in Chromium.
+
+**Gotchas.**
+- This session could not fetch the git-pinned `feather-testing-postgres`
+  (GitHub 403 outside repo scope). It is now **published on npm as 0.4.0**
+  (includes `renderApp`) — the CLAUDE.md "move back to the published version"
+  step is due; installed 0.4.0 locally only, manifests untouched.
+- Container Playwright mismatched the bundled browser; ran with
+  `CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`.
+
+**Next.** Pin `feather-testing-postgres` to `^0.4.0`; consider Export on
+Query/Script report views, and a server-side streamed export if tables exceed
+~50k rows.
+
 ## 2026-08-02 — NAV-002: server-side relationship joins ('related' filter)
 
 The follow-up noted on #100/#102: the join between Explore panes (and behind
