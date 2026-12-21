@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ApiError, api, getSessionUser, listResource } from '../lib/api'
+import { exportFileStem, exportGrid, exportValue, type ExportFormat } from '../lib/export'
 import { recentActions, type RecentEntry } from '../lib/recents'
 import { NO_COLUMN_TYPES, isSourceReadOnly, listColumns, useMeta } from '../lib/meta'
 import { useRealtime } from '../lib/realtime'
@@ -17,6 +18,10 @@ export type Filter = [string, string, unknown]
 const OPS = ['=', '!=', 'like', '>', '<', '>=', '<='] as const
 
 const PAGE = 20
+// Export pages through the server's 500-row cap; the ceiling keeps a
+// runaway export from pulling an unbounded table into the browser.
+const EXPORT_PAGE = 500
+const EXPORT_MAX_ROWS = 50_000
 
 // SET-004: cells render through the global display settings (date format,
 // currency/float precision). Non-typed columns fall back to a plain string.
@@ -85,6 +90,10 @@ export function ListView({
   const [bulkValue, setBulkValue] = useState('')
   const [bulkBusy, setBulkBusy] = useState(false)
   const [bulkError, setBulkError] = useState<string | null>(null)
+  // Export menu state.
+  const [exportOpen, setExportOpen] = useState(false)
+  const [exportBusy, setExportBusy] = useState(false)
+  const [exportError, setExportError] = useState<string | null>(null)
   const filterKey = JSON.stringify(filters)
   useEffect(() => setStart(0), [filterKey])
   useEffect(() => setSelected(new Set()), [filterKey, start, doctype])
@@ -272,6 +281,40 @@ export function ListView({
     }
   }
 
+  // Export every row matching the current filters and sort — not just the
+  // visible page — with the visible columns, in on-screen order.
+  async function exportList(format: ExportFormat) {
+    setExportOpen(false)
+    setExportBusy(true)
+    setExportError(null)
+    try {
+      const fields = columns.map((c) => c.column_name)
+      const out: Record<string, unknown>[] = []
+      for (let offset = 0; offset < EXPORT_MAX_ROWS; offset += EXPORT_PAGE) {
+        const page = await listResource(doctype, {
+          filters,
+          fields,
+          order_by: orderBy,
+          limit_start: offset,
+          limit_page_length: EXPORT_PAGE,
+        })
+        out.push(...page.data)
+        if (page.data.length < EXPORT_PAGE || out.length >= page.total) break
+      }
+      const grid = [
+        columns.map((c) => c.label ?? c.column_name),
+        ...out.map((r) => fields.map((f) => exportValue(r[f]))),
+      ]
+      await exportGrid(doctype, grid, format, exportFileStem(doctype))
+      if (out.length >= EXPORT_MAX_ROWS)
+        setExportError(`Exported the first ${EXPORT_MAX_ROWS.toLocaleString()} rows — add filters to narrow the export.`)
+    } catch (err) {
+      setExportError(err instanceof ApiError ? err.message : 'Export failed')
+    } finally {
+      setExportBusy(false)
+    }
+  }
+
   return (
     <div data-testid="list-view">
       <div className="mb-4 flex items-center justify-between">
@@ -322,6 +365,35 @@ export function ListView({
                     {col.label}
                   </label>
                 ))}
+              </div>
+            )}
+          </div>
+          <div className="relative">
+            <button
+              onClick={() => setExportOpen((o) => !o)}
+              disabled={exportBusy || total === 0}
+              className="fc-btn disabled:opacity-40"
+              data-testid="list-export"
+              title={total === 0 ? 'Nothing to export' : `Export ${total} row(s) matching the current filters`}
+            >
+              {exportBusy ? 'Exporting…' : 'Export'}
+            </button>
+            {exportOpen && (
+              <div className="fc-card absolute right-0 z-10 mt-1 w-40 p-1">
+                <button
+                  onClick={() => void exportList('csv')}
+                  className="w-full rounded px-2 py-1 text-left text-sm hover:bg-[var(--color-subtle)]"
+                  data-testid="list-export-csv"
+                >
+                  CSV
+                </button>
+                <button
+                  onClick={() => void exportList('xlsx')}
+                  className="w-full rounded px-2 py-1 text-left text-sm hover:bg-[var(--color-subtle)]"
+                  data-testid="list-export-xlsx"
+                >
+                  Excel (.xlsx)
+                </button>
               </div>
             )}
           </div>
@@ -401,6 +473,11 @@ export function ListView({
           )}
         </div>
       </div>
+      {exportError && (
+        <p className="mb-3 text-xs text-[var(--color-danger)]" data-testid="list-export-error">
+          {exportError}
+        </p>
+      )}
       {onFiltersChange && <SavedViewsBar doctype={doctype} filters={filters} onApply={onFiltersChange} />}
       {onFiltersChange && <RecentStrip doctype={doctype} onApply={onFiltersChange} />}
       {onFiltersChange && meta.data && (

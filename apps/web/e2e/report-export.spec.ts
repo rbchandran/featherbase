@@ -71,7 +71,7 @@ test('RPT-003: CSV and XLSX downloads match on-screen rows and grouping order', 
     page.getByTestId('export-csv').click(),
   ])
   const csvPath = await csvDownload.path()
-  const csv = readFileSync(csvPath!, 'utf8')
+  const csv = readFileSync(csvPath!, 'utf8').replace(/^\uFEFF/, '') // UTF-8 BOM for Excel
   const lines = csv.split('\n')
   expect(lines[0]).toBe('Name,Title,Status,Qty')
 
