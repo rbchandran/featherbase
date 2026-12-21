@@ -1,0 +1,2035 @@
+{
+ "about": "Shared vectors for the forecast edit rule. Canonical copy: featherbase client-apps/jeyarama/forecasting/fixtures/edited-days-vectors.json; byte-identical copy: data-warehouse dbt_runner/tests/fixtures/edited_days_vectors.json. Expected rows from a port of data-warehouse featherbase_apps/forecasting/sample_data/edited_days.py.",
+ "engine": [
+  {
+   "date": "2026-12-01",
+   "value": 30000.0,
+   "qty": 62.5
+  },
+  {
+   "date": "2026-12-02",
+   "value": 37919.0,
+   "qty": 78.998
+  },
+  {
+   "date": "2026-12-03",
+   "value": 33838.0,
+   "qty": 70.496
+  },
+  {
+   "date": "2026-12-04",
+   "value": 41757.0,
+   "qty": 86.994
+  },
+  {
+   "date": "2026-12-05",
+   "value": 37676.5,
+   "qty": 78.493
+  },
+  {
+   "date": "2026-12-06",
+   "value": 58595.0,
+   "qty": 122.073
+  },
+  {
+   "date": "2026-12-07",
+   "value": 66514.0,
+   "qty": 138.571
+  },
+  {
+   "date": "2026-12-08",
+   "value": 37433.0,
+   "qty": 77.985
+  },
+  {
+   "date": "2026-12-09",
+   "value": 33352.0,
+   "qty": 69.483
+  },
+  {
+   "date": "2026-12-10",
+   "value": 41271.0,
+   "qty": 85.981
+  },
+  {
+   "date": "2026-12-11",
+   "value": 37190.0,
+   "qty": 77.479
+  },
+  {
+   "date": "2026-12-12",
+   "value": 33109.0,
+   "qty": 68.977
+  },
+  {
+   "date": "2026-12-13",
+   "value": 66028.0,
+   "qty": 137.558
+  },
+  {
+   "date": "2026-12-14",
+   "value": 61947.5,
+   "qty": 129.057
+  },
+  {
+   "date": "2026-12-15",
+   "value": 32866.0,
+   "qty": 68.471
+  },
+  {
+   "date": "2026-12-16",
+   "value": 40785.0,
+   "qty": 84.969
+  },
+  {
+   "date": "2026-12-17",
+   "value": 36704.0,
+   "qty": 76.467
+  },
+  {
+   "date": "2026-12-18",
+   "value": 32623.0,
+   "qty": 67.965
+  },
+  {
+   "date": "2026-12-19",
+   "value": 40542.0,
+   "qty": 84.463
+  },
+  {
+   "date": "2026-12-20",
+   "value": 61461.0,
+   "qty": 128.044
+  },
+  {
+   "date": "2026-12-21",
+   "value": 57380.0,
+   "qty": 119.542
+  },
+  {
+   "date": "2026-12-22",
+   "value": 40299.0,
+   "qty": 83.956
+  },
+  {
+   "date": "2026-12-23",
+   "value": 36218.5,
+   "qty": 75.455
+  },
+  {
+   "date": "2026-12-24",
+   "value": 32137.0,
+   "qty": 66.952
+  },
+  {
+   "date": "2026-12-25",
+   "value": 40056.0,
+   "qty": 83.45
+  },
+  {
+   "date": "2026-12-26",
+   "value": 35975.0,
+   "qty": 74.948
+  },
+  {
+   "date": "2026-12-27",
+   "value": 56894.0,
+   "qty": 118.529
+  },
+  {
+   "date": "2026-12-28",
+   "value": 64813.0,
+   "qty": 135.027
+  },
+  {
+   "date": "2026-12-29",
+   "value": 35732.0,
+   "qty": 74.442
+  },
+  {
+   "date": "2026-12-30",
+   "value": 31651.0,
+   "qty": 65.94
+  },
+  {
+   "date": "2026-12-31",
+   "value": 39570.0,
+   "qty": 82.438
+  }
+ ],
+ "cases": [
+  {
+   "name": "a month total, +10% (ATK Boys Casual Shirt's shape)",
+   "changes": [
+    {
+     "id": "3",
+     "scope": "month",
+     "method": "set_value",
+     "percent": null,
+     "value": 1465570,
+     "date": null,
+     "status": "approved",
+     "createdAt": "2026-12-09T10:00:00Z"
+    }
+   ],
+   "expected": [
+    {
+     "date": "2026-12-01",
+     "value": 33000,
+     "qty": 68.75,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-02",
+     "value": 41711,
+     "qty": 86.898,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-03",
+     "value": 37222,
+     "qty": 77.546,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-04",
+     "value": 45933,
+     "qty": 95.693,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-05",
+     "value": 41444,
+     "qty": 86.342,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-06",
+     "value": 64454,
+     "qty": 134.28,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-07",
+     "value": 73168,
+     "qty": 152.428,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-08",
+     "value": 41176,
+     "qty": 85.783,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-09",
+     "value": 36687,
+     "qty": 76.431,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-10",
+     "value": 45398,
+     "qty": 94.579,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-11",
+     "value": 40909,
+     "qty": 85.227,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-12",
+     "value": 36420,
+     "qty": 75.875,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-13",
+     "value": 72631,
+     "qty": 151.314,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-14",
+     "value": 68142,
+     "qty": 141.963,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-15",
+     "value": 36153,
+     "qty": 75.318,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-16",
+     "value": 44863,
+     "qty": 93.466,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-17",
+     "value": 40374,
+     "qty": 84.114,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-18",
+     "value": 35885,
+     "qty": 74.761,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-19",
+     "value": 44596,
+     "qty": 92.909,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-20",
+     "value": 67607,
+     "qty": 140.848,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-21",
+     "value": 63118,
+     "qty": 131.496,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-22",
+     "value": 44329,
+     "qty": 92.352,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-23",
+     "value": 39840,
+     "qty": 83.0,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-24",
+     "value": 35351,
+     "qty": 73.647,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-25",
+     "value": 44062,
+     "qty": 91.795,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-26",
+     "value": 39572,
+     "qty": 82.443,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-27",
+     "value": 62583,
+     "qty": 130.382,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-28",
+     "value": 71294,
+     "qty": 148.53,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-29",
+     "value": 39305,
+     "qty": 81.886,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-30",
+     "value": 34816,
+     "qty": 72.534,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-31",
+     "value": 43527,
+     "qty": 90.682,
+     "monthChange": "3",
+     "dayChange": null
+    }
+   ]
+  },
+  {
+   "name": "the eight ATK days on a line with a month total: the days win, the month total stands over the other 23 days, closed ones included",
+   "changes": [
+    {
+     "id": "3",
+     "scope": "month",
+     "method": "set_value",
+     "percent": null,
+     "value": 1465570,
+     "date": null,
+     "status": "approved",
+     "createdAt": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": "D15",
+     "scope": "day",
+     "method": "percent",
+     "percent": 9.3346,
+     "value": null,
+     "date": "2026-12-15",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": true
+    },
+    {
+     "id": "D16",
+     "scope": "day",
+     "method": "percent",
+     "percent": 9.2856,
+     "value": null,
+     "date": "2026-12-16",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": true
+    },
+    {
+     "id": "D18",
+     "scope": "day",
+     "method": "percent",
+     "percent": 10.1596,
+     "value": null,
+     "date": "2026-12-18",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": true
+    },
+    {
+     "id": "D19",
+     "scope": "day",
+     "method": "percent",
+     "percent": 15.7275,
+     "value": null,
+     "date": "2026-12-19",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": true
+    },
+    {
+     "id": "D28",
+     "scope": "day",
+     "method": "percent",
+     "percent": -18.011,
+     "value": null,
+     "date": "2026-12-28",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": false
+    },
+    {
+     "id": "D29",
+     "scope": "day",
+     "method": "percent",
+     "percent": -34.6796,
+     "value": null,
+     "date": "2026-12-29",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": false
+    },
+    {
+     "id": "D30",
+     "scope": "day",
+     "method": "percent",
+     "percent": -31.1346,
+     "value": null,
+     "date": "2026-12-30",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": false
+    },
+    {
+     "id": "D31",
+     "scope": "day",
+     "method": "percent",
+     "percent": -39.1773,
+     "value": null,
+     "date": "2026-12-31",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": false
+    }
+   ],
+   "expected": [
+    {
+     "date": "2026-12-01",
+     "value": 34916,
+     "qty": 72.741,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-02",
+     "value": 44132,
+     "qty": 91.942,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-03",
+     "value": 39383,
+     "qty": 82.047,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-04",
+     "value": 48599,
+     "qty": 101.249,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-05",
+     "value": 43850,
+     "qty": 91.355,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-06",
+     "value": 68196,
+     "qty": 142.075,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-07",
+     "value": 77412,
+     "qty": 161.277,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-08",
+     "value": 43567,
+     "qty": 90.763,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-09",
+     "value": 38817,
+     "qty": 80.868,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-10",
+     "value": 48034,
+     "qty": 100.07,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-11",
+     "value": 43284,
+     "qty": 90.174,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-12",
+     "value": 38534,
+     "qty": 80.279,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-13",
+     "value": 76847,
+     "qty": 160.098,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-14",
+     "value": 72098,
+     "qty": 150.204,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-15",
+     "value": 35934,
+     "qty": 74.862,
+     "monthChange": null,
+     "dayChange": "D15"
+    },
+    {
+     "date": "2026-12-16",
+     "value": 44572,
+     "qty": 92.859,
+     "monthChange": null,
+     "dayChange": "D16"
+    },
+    {
+     "date": "2026-12-17",
+     "value": 42718,
+     "qty": 88.997,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-18",
+     "value": 35937,
+     "qty": 74.87,
+     "monthChange": null,
+     "dayChange": "D18"
+    },
+    {
+     "date": "2026-12-19",
+     "value": 46918,
+     "qty": 97.747,
+     "monthChange": null,
+     "dayChange": "D19"
+    },
+    {
+     "date": "2026-12-20",
+     "value": 71532,
+     "qty": 149.025,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-21",
+     "value": 66782,
+     "qty": 139.13,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-22",
+     "value": 46902,
+     "qty": 97.713,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-23",
+     "value": 42153,
+     "qty": 87.819,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-24",
+     "value": 37403,
+     "qty": 77.922,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-25",
+     "value": 46619,
+     "qty": 97.124,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-26",
+     "value": 41870,
+     "qty": 87.229,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-27",
+     "value": 66216,
+     "qty": 137.951,
+     "monthChange": "3",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-28",
+     "value": 53140,
+     "qty": 110.707,
+     "monthChange": null,
+     "dayChange": "D28"
+    },
+    {
+     "date": "2026-12-29",
+     "value": 23340,
+     "qty": 48.626,
+     "monthChange": null,
+     "dayChange": "D29"
+    },
+    {
+     "date": "2026-12-30",
+     "value": 21797,
+     "qty": 45.41,
+     "monthChange": null,
+     "dayChange": "D30"
+    },
+    {
+     "date": "2026-12-31",
+     "value": 24068,
+     "qty": 50.141,
+     "monthChange": null,
+     "dayChange": "D31"
+    }
+   ]
+  },
+  {
+   "name": "the eight ATK days on a line with no month change",
+   "changes": [
+    {
+     "id": "D15",
+     "scope": "day",
+     "method": "percent",
+     "percent": 9.3346,
+     "value": null,
+     "date": "2026-12-15",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": true
+    },
+    {
+     "id": "D16",
+     "scope": "day",
+     "method": "percent",
+     "percent": 9.2856,
+     "value": null,
+     "date": "2026-12-16",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": true
+    },
+    {
+     "id": "D18",
+     "scope": "day",
+     "method": "percent",
+     "percent": 10.1596,
+     "value": null,
+     "date": "2026-12-18",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": true
+    },
+    {
+     "id": "D19",
+     "scope": "day",
+     "method": "percent",
+     "percent": 15.7275,
+     "value": null,
+     "date": "2026-12-19",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": true
+    },
+    {
+     "id": "D28",
+     "scope": "day",
+     "method": "percent",
+     "percent": -18.011,
+     "value": null,
+     "date": "2026-12-28",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": false
+    },
+    {
+     "id": "D29",
+     "scope": "day",
+     "method": "percent",
+     "percent": -34.6796,
+     "value": null,
+     "date": "2026-12-29",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": false
+    },
+    {
+     "id": "D30",
+     "scope": "day",
+     "method": "percent",
+     "percent": -31.1346,
+     "value": null,
+     "date": "2026-12-30",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": false
+    },
+    {
+     "id": "D31",
+     "scope": "day",
+     "method": "percent",
+     "percent": -39.1773,
+     "value": null,
+     "date": "2026-12-31",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": false
+    }
+   ],
+   "expected": [
+    {
+     "date": "2026-12-15",
+     "value": 35934,
+     "qty": 74.862,
+     "monthChange": null,
+     "dayChange": "D15"
+    },
+    {
+     "date": "2026-12-16",
+     "value": 44572,
+     "qty": 92.859,
+     "monthChange": null,
+     "dayChange": "D16"
+    },
+    {
+     "date": "2026-12-18",
+     "value": 35937,
+     "qty": 74.87,
+     "monthChange": null,
+     "dayChange": "D18"
+    },
+    {
+     "date": "2026-12-19",
+     "value": 46918,
+     "qty": 97.747,
+     "monthChange": null,
+     "dayChange": "D19"
+    },
+    {
+     "date": "2026-12-28",
+     "value": 53140,
+     "qty": 110.707,
+     "monthChange": null,
+     "dayChange": "D28"
+    },
+    {
+     "date": "2026-12-29",
+     "value": 23340,
+     "qty": 48.626,
+     "monthChange": null,
+     "dayChange": "D29"
+    },
+    {
+     "date": "2026-12-30",
+     "value": 21797,
+     "qty": 45.41,
+     "monthChange": null,
+     "dayChange": "D30"
+    },
+    {
+     "date": "2026-12-31",
+     "value": 24068,
+     "qty": 50.141,
+     "monthChange": null,
+     "dayChange": "D31"
+    }
+   ]
+  },
+  {
+   "name": "the eight ATK days on a line moved +5% for the month",
+   "changes": [
+    {
+     "id": "M5",
+     "scope": "month",
+     "method": "percent",
+     "percent": 5.0,
+     "value": null,
+     "date": null,
+     "status": "approved",
+     "createdAt": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": "D15",
+     "scope": "day",
+     "method": "percent",
+     "percent": 9.3346,
+     "value": null,
+     "date": "2026-12-15",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": true
+    },
+    {
+     "id": "D16",
+     "scope": "day",
+     "method": "percent",
+     "percent": 9.2856,
+     "value": null,
+     "date": "2026-12-16",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": true
+    },
+    {
+     "id": "D18",
+     "scope": "day",
+     "method": "percent",
+     "percent": 10.1596,
+     "value": null,
+     "date": "2026-12-18",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": true
+    },
+    {
+     "id": "D19",
+     "scope": "day",
+     "method": "percent",
+     "percent": 15.7275,
+     "value": null,
+     "date": "2026-12-19",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": true
+    },
+    {
+     "id": "D28",
+     "scope": "day",
+     "method": "percent",
+     "percent": -18.011,
+     "value": null,
+     "date": "2026-12-28",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": false
+    },
+    {
+     "id": "D29",
+     "scope": "day",
+     "method": "percent",
+     "percent": -34.6796,
+     "value": null,
+     "date": "2026-12-29",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": false
+    },
+    {
+     "id": "D30",
+     "scope": "day",
+     "method": "percent",
+     "percent": -31.1346,
+     "value": null,
+     "date": "2026-12-30",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": false
+    },
+    {
+     "id": "D31",
+     "scope": "day",
+     "method": "percent",
+     "percent": -39.1773,
+     "value": null,
+     "date": "2026-12-31",
+     "status": "approved",
+     "createdAt": "2026-12-21T10:00:00Z",
+     "retrospective": false
+    }
+   ],
+   "expected": [
+    {
+     "date": "2026-12-01",
+     "value": 31500,
+     "qty": 65.625,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-02",
+     "value": 39815,
+     "qty": 82.948,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-03",
+     "value": 35530,
+     "qty": 74.021,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-04",
+     "value": 43845,
+     "qty": 91.344,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-05",
+     "value": 39560,
+     "qty": 82.418,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-06",
+     "value": 61525,
+     "qty": 128.177,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-07",
+     "value": 69838,
+     "qty": 145.5,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-08",
+     "value": 39305,
+     "qty": 81.884,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-09",
+     "value": 35020,
+     "qty": 72.957,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-10",
+     "value": 43335,
+     "qty": 90.28,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-11",
+     "value": 39050,
+     "qty": 81.353,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-12",
+     "value": 34764,
+     "qty": 72.426,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-13",
+     "value": 69329,
+     "qty": 144.436,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-14",
+     "value": 65045,
+     "qty": 135.51,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-15",
+     "value": 35934,
+     "qty": 74.862,
+     "monthChange": null,
+     "dayChange": "D15"
+    },
+    {
+     "date": "2026-12-16",
+     "value": 44572,
+     "qty": 92.859,
+     "monthChange": null,
+     "dayChange": "D16"
+    },
+    {
+     "date": "2026-12-17",
+     "value": 38539,
+     "qty": 80.29,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-18",
+     "value": 35937,
+     "qty": 74.87,
+     "monthChange": null,
+     "dayChange": "D18"
+    },
+    {
+     "date": "2026-12-19",
+     "value": 46918,
+     "qty": 97.747,
+     "monthChange": null,
+     "dayChange": "D19"
+    },
+    {
+     "date": "2026-12-20",
+     "value": 64534,
+     "qty": 134.446,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-21",
+     "value": 60249,
+     "qty": 125.519,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-22",
+     "value": 42314,
+     "qty": 88.154,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-23",
+     "value": 38029,
+     "qty": 79.228,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-24",
+     "value": 33744,
+     "qty": 70.3,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-25",
+     "value": 42059,
+     "qty": 87.623,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-26",
+     "value": 37774,
+     "qty": 78.695,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-27",
+     "value": 59739,
+     "qty": 124.455,
+     "monthChange": "M5",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-28",
+     "value": 53140,
+     "qty": 110.707,
+     "monthChange": null,
+     "dayChange": "D28"
+    },
+    {
+     "date": "2026-12-29",
+     "value": 23340,
+     "qty": 48.626,
+     "monthChange": null,
+     "dayChange": "D29"
+    },
+    {
+     "date": "2026-12-30",
+     "value": 21797,
+     "qty": 45.41,
+     "monthChange": null,
+     "dayChange": "D30"
+    },
+    {
+     "date": "2026-12-31",
+     "value": 24068,
+     "qty": 50.141,
+     "monthChange": null,
+     "dayChange": "D31"
+    }
+   ]
+  },
+  {
+   "name": "sent, rejected, replaced, withdrawn, draft and retired changes change nothing",
+   "changes": [
+    {
+     "id": "S",
+     "scope": "month",
+     "method": "percent",
+     "percent": 20.0,
+     "value": null,
+     "date": null,
+     "status": "sent",
+     "createdAt": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": "S",
+     "scope": "month",
+     "method": "percent",
+     "percent": 20.0,
+     "value": null,
+     "date": null,
+     "status": "rejected",
+     "createdAt": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": "S",
+     "scope": "month",
+     "method": "percent",
+     "percent": 20.0,
+     "value": null,
+     "date": null,
+     "status": "replaced",
+     "createdAt": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": "S",
+     "scope": "month",
+     "method": "percent",
+     "percent": 20.0,
+     "value": null,
+     "date": null,
+     "status": "withdrawn",
+     "createdAt": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": "S",
+     "scope": "month",
+     "method": "percent",
+     "percent": 20.0,
+     "value": null,
+     "date": null,
+     "status": "draft",
+     "createdAt": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": "R",
+     "scope": "day",
+     "method": "percent",
+     "percent": 50.0,
+     "value": null,
+     "date": "2026-12-15",
+     "status": "approved",
+     "createdAt": "2026-12-09T10:00:00Z",
+     "retired": true
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "the later approved change on one day wins; a withdrawn later one does not",
+   "changes": [
+    {
+     "id": "D1",
+     "scope": "day",
+     "method": "percent",
+     "percent": -50.0,
+     "value": null,
+     "date": "2026-12-15",
+     "status": "approved",
+     "createdAt": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": "D2",
+     "scope": "day",
+     "method": "percent",
+     "percent": 30.0,
+     "value": null,
+     "date": "2026-12-15",
+     "status": "approved",
+     "createdAt": "2026-12-10T10:00:00Z"
+    },
+    {
+     "id": "D3",
+     "scope": "day",
+     "method": "percent",
+     "percent": 90.0,
+     "value": null,
+     "date": "2026-12-15",
+     "status": "withdrawn",
+     "createdAt": "2026-12-11T10:00:00Z"
+    }
+   ],
+   "expected": [
+    {
+     "date": "2026-12-15",
+     "value": 42726,
+     "qty": 89.012,
+     "monthChange": null,
+     "dayChange": "D2"
+    }
+   ]
+  },
+  {
+   "name": "the later approved month change wins",
+   "changes": [
+    {
+     "id": "M1",
+     "scope": "month",
+     "method": "percent",
+     "percent": 10.0,
+     "value": null,
+     "date": null,
+     "status": "approved",
+     "createdAt": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": "M2",
+     "scope": "month",
+     "method": "percent",
+     "percent": -20.0,
+     "value": null,
+     "date": null,
+     "status": "approved",
+     "createdAt": "2026-12-10T10:00:00Z"
+    }
+   ],
+   "expected": [
+    {
+     "date": "2026-12-01",
+     "value": 24000,
+     "qty": 50.0,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-02",
+     "value": 30335,
+     "qty": 63.198,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-03",
+     "value": 27070,
+     "qty": 56.397,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-04",
+     "value": 33406,
+     "qty": 69.595,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-05",
+     "value": 30141,
+     "qty": 62.794,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-06",
+     "value": 46876,
+     "qty": 97.658,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-07",
+     "value": 53211,
+     "qty": 110.857,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-08",
+     "value": 29946,
+     "qty": 62.388,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-09",
+     "value": 26682,
+     "qty": 55.586,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-10",
+     "value": 33017,
+     "qty": 68.785,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-11",
+     "value": 29752,
+     "qty": 61.983,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-12",
+     "value": 26487,
+     "qty": 55.182,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-13",
+     "value": 52822,
+     "qty": 110.046,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-14",
+     "value": 49558,
+     "qty": 103.246,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-15",
+     "value": 26293,
+     "qty": 54.777,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-16",
+     "value": 32628,
+     "qty": 67.975,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-17",
+     "value": 29363,
+     "qty": 61.174,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-18",
+     "value": 26098,
+     "qty": 54.372,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-19",
+     "value": 32434,
+     "qty": 67.57,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-20",
+     "value": 49169,
+     "qty": 102.435,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-21",
+     "value": 45904,
+     "qty": 95.634,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-22",
+     "value": 32239,
+     "qty": 67.165,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-23",
+     "value": 28975,
+     "qty": 60.364,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-24",
+     "value": 25710,
+     "qty": 53.562,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-25",
+     "value": 32045,
+     "qty": 66.76,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-26",
+     "value": 28780,
+     "qty": 59.958,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-27",
+     "value": 45515,
+     "qty": 94.823,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-28",
+     "value": 51850,
+     "qty": 108.022,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-29",
+     "value": 28586,
+     "qty": 59.554,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-30",
+     "value": 25321,
+     "qty": 52.752,
+     "monthChange": "M2",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-31",
+     "value": 31656,
+     "qty": 65.95,
+     "monthChange": "M2",
+     "dayChange": null
+    }
+   ]
+  },
+  {
+   "name": "day changes worth more than the month total leave the other days at nothing",
+   "changes": [
+    {
+     "id": "M",
+     "scope": "month",
+     "method": "set_value",
+     "percent": null,
+     "value": 50000.0,
+     "date": null,
+     "status": "approved",
+     "createdAt": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": "D",
+     "scope": "day",
+     "method": "set_value",
+     "percent": null,
+     "value": 60000.0,
+     "date": "2026-12-01",
+     "status": "approved",
+     "createdAt": "2026-12-09T10:00:00Z"
+    }
+   ],
+   "expected": [
+    {
+     "date": "2026-12-01",
+     "value": 60000,
+     "qty": 125.0,
+     "monthChange": null,
+     "dayChange": "D"
+    },
+    {
+     "date": "2026-12-02",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-03",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-04",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-05",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-06",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-07",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-08",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-09",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-10",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-11",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-12",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-13",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-14",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-15",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-16",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-17",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-18",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-19",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-20",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-21",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-22",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-23",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-24",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-25",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-26",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-27",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-28",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-29",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-30",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-31",
+     "value": 0,
+     "qty": 0.0,
+     "monthChange": "M",
+     "dayChange": null
+    }
+   ]
+  },
+  {
+   "name": "a day set in rupees on a closed day, beside a month percent",
+   "changes": [
+    {
+     "id": "M",
+     "scope": "month",
+     "method": "percent",
+     "percent": -10.0,
+     "value": null,
+     "date": null,
+     "status": "approved",
+     "createdAt": "2026-12-09T10:00:00Z"
+    },
+    {
+     "id": "D",
+     "scope": "day",
+     "method": "set_value",
+     "percent": null,
+     "value": 12345.0,
+     "date": "2026-12-02",
+     "status": "approved",
+     "createdAt": "2026-12-09T10:00:00Z",
+     "retrospective": true
+    }
+   ],
+   "expected": [
+    {
+     "date": "2026-12-01",
+     "value": 27000,
+     "qty": 56.25,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-02",
+     "value": 12345,
+     "qty": 25.719,
+     "monthChange": null,
+     "dayChange": "D"
+    },
+    {
+     "date": "2026-12-03",
+     "value": 30454,
+     "qty": 63.446,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-04",
+     "value": 37581,
+     "qty": 78.295,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-05",
+     "value": 33909,
+     "qty": 70.644,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-06",
+     "value": 52736,
+     "qty": 109.866,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-07",
+     "value": 59861,
+     "qty": 124.714,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-08",
+     "value": 33690,
+     "qty": 70.187,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-09",
+     "value": 30017,
+     "qty": 62.535,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-10",
+     "value": 37144,
+     "qty": 77.383,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-11",
+     "value": 33471,
+     "qty": 69.731,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-12",
+     "value": 29798,
+     "qty": 62.079,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-13",
+     "value": 59425,
+     "qty": 123.802,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-14",
+     "value": 55753,
+     "qty": 116.151,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-15",
+     "value": 29579,
+     "qty": 61.624,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-16",
+     "value": 36706,
+     "qty": 76.472,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-17",
+     "value": 33034,
+     "qty": 68.82,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-18",
+     "value": 29361,
+     "qty": 61.169,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-19",
+     "value": 36488,
+     "qty": 76.017,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-20",
+     "value": 55315,
+     "qty": 115.24,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-21",
+     "value": 51642,
+     "qty": 107.588,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-22",
+     "value": 36269,
+     "qty": 75.56,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-23",
+     "value": 32597,
+     "qty": 67.91,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-24",
+     "value": 28923,
+     "qty": 60.257,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-25",
+     "value": 36050,
+     "qty": 75.105,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-26",
+     "value": 32378,
+     "qty": 67.453,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-27",
+     "value": 51205,
+     "qty": 106.676,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-28",
+     "value": 58332,
+     "qty": 121.524,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-29",
+     "value": 32159,
+     "qty": 66.998,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-30",
+     "value": 28486,
+     "qty": 59.346,
+     "monthChange": "M",
+     "dayChange": null
+    },
+    {
+     "date": "2026-12-31",
+     "value": 35613,
+     "qty": 74.194,
+     "monthChange": "M",
+     "dayChange": null
+    }
+   ]
+  }
+ ]
+}

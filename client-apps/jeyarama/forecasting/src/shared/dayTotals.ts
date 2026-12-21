@@ -49,8 +49,3 @@ export function spreadDays(lines: string[], fc: DayForecasts, days: string[], pe
   })
   return { items, byDay }
 }
-
-/** What a line's day changes add to its Final: nothing when its month was set to a total (the month total stands, its
- *  other days make room); else each day's change on its Feather Forecast. */
-export const dayDelta = (changes: DayChange[] | undefined, monthSet: boolean) =>
-  monthSet || !changes ? 0 : changes.reduce((t, c) => t + (c.value - c.engine), 0)
