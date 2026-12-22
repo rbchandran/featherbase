@@ -19,13 +19,16 @@ export interface DayTotals {
   horizon: string
   load: (lines: Line[], from: string, to: string) => Promise<DayForecasts>
   onSave: (c: DayTotalChange) => Promise<void>
+  /** Days already over may be picked too: the Chief Executive's retrospective correction (RB, 21-Dec-2026), which the
+   *  server allows them alone, with a comment. */
+  pastDays?: boolean
 }
 
-export function DayTotalForm({ path, words, lines, days: { horizon, load, onSave }, onCancel }: {
+export function DayTotalForm({ path, words, lines, days: { horizon, load, onSave, pastDays = false }, onCancel }: {
   path: TotalPath; words: string; lines: Line[]; days: DayTotals; onCancel: () => void
 }) {
   const today = todayIST(), last = lastOfMonth(horizon)
-  const first = horizon > today ? horizon : today
+  const first = pastDays || horizon > today ? horizon : today
   const [from, setFrom] = useState(''), [to, setTo] = useState('')
   const [fc, setFc] = useState<DayForecasts | null>(null)
   const [loadProblem, setLoadProblem] = useState<string | null>(null)
@@ -61,10 +64,13 @@ export function DayTotalForm({ path, words, lines, days: { horizon, load, onSave
   const way = percent == null || percent === 0 || !result?.items.length ? null : percent > 0 ? 'more' : 'fewer'
   const offered: Reason[] = way ? offeredFor(reasons ?? [], way) : []
   const given = ticked.length + picked.length > 0
-  const ready = Boolean(result && way && (given || note.trim()))
+  // a day already over is corrected with a comment saying why (the server refuses it without one)
+  const closed = chosen.filter(d => d < today)
+  const ready = Boolean(result && way && (closed.length ? note.trim() : given || note.trim()))
   const status = !chosen.length ? 'Pick the days.' : loadProblem ?? (!fc ? 'Reading the days’ Feather Forecast…'
     : percent == null ? (text.trim() ? 'Type a change in %, like 10% or −5%: each subcategory moves by it.' : 'Set the change in %.')
-      : !way ? 'That leaves every day as it is: nothing to change.' : ready ? 'Ready to save.' : 'Tick a reason, or write a comment.')
+      : !way ? 'That leaves every day as it is: nothing to change.' : ready ? 'Ready to save.'
+        : closed.length ? 'Write a comment: a day already over is corrected with a comment saying why.' : 'Tick a reason, or write a comment.')
   const n = result?.items.length ?? 0
 
   const setNumber = (next: string) => {
@@ -103,7 +109,9 @@ export function DayTotalForm({ path, words, lines, days: { horizon, load, onSave
             <label className={labelClasses()} htmlFor={`${id}-to`}>to</label>
             <input id={`${id}-to`} className={inputClasses()} type="date" min={from || first} max={last} value={to} onChange={e => setTo(e.target.value)} />
           </div>}
-        <div className="fr-dim fr-hint">From today ({day(today)}) to {day(last)}: a day already over has its sales in.</div>
+        <div className="fr-dim fr-hint">{pastDays ? `Any day from ${day(horizon)} to ${day(last)}: a day before today (${day(today)}) has its sales in, so changing it is a correction after the day.`
+          : `From today (${day(today)}) to ${day(last)}: a day already over has its sales in.`}</div>
+        {closed.length > 0 && <Notice tone="caution">{closed.length} {closed.length === 1 ? 'day is' : 'days are'} already over ({closed.map(day).join(', ')}): each change is marked made after the day, with your comment, and the Feather Forecast and sales of those days stay as they were beside it.</Notice>}
       </section>
 
       <section className="fr-step" aria-labelledby={`${id}-2`}>

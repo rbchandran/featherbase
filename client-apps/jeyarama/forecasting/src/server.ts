@@ -191,7 +191,7 @@ async function prepareChange(ctx: Context) {
   const batch = row.change_batch == null || row.change_batch === '' ? null : parseBatch(row.change_batch)
   if (row.change_batch != null && row.change_batch !== '' && !batch && !isDay) ctx.reject('This batch does not name a total, such as a store or a category', { change_batch: 'A total' })
   const p = await reviewer(ctx, line, 'change', batch ? { total: batch.level } : {})
-  if (!isDay) row.forecast_date = null
+  if (!isDay) Object.assign(row, { forecast_date: null, retrospective: false })
   const { engine, qty } = isDay ? await dayOf(ctx, line, p.role) : { engine: Number(line.forecast_value_before_tax), qty: Number(line.forecast_qty) }
   let changed: number
   if (row.change_method === 'percent') {
@@ -219,7 +219,8 @@ async function prepareChange(ctx: Context) {
 }
 
 /** A day change's day (data model, "From changes to days": a day change sets its own day; a month change covers
- *  every other day): a day of the line's month, today or later (a day already over has its sales in), and its
+ *  every other day): a day of the line's month, today or later (a day already over has its sales in; only the Chief
+ *  Executive corrects one, with a comment, and the change is marked retrospective), and its
  *  Feather Forecast from the Run's day copy, never the page's. Final changes only for now: a change that would wait
  *  for the Store Manager is made for the month, so nothing waits in Approvals that Approvals does not show by day. */
 async function dayOf(ctx: Context, line: Row, role: string): Promise<{ engine: number; qty: number }> {
@@ -229,7 +230,12 @@ async function dayOf(ctx: Context, line: Row, role: string): Promise<{ engine: n
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) ctx.reject('Name the day this change is for', { forecast_date: 'Required' })
   const month = String(line.forecast_month ?? '').slice(0, 7)
   if (date.slice(0, 7) !== month) ctx.reject(`${date} is not in this Run's month`, { forecast_date: 'A day of the month' })
-  if (date < todayIST()) ctx.reject(`${date} is over: its sales are in, so its forecast is not changed`, { forecast_date: 'Today or later' })
+  // A day already over has its sales in: only the Chief Executive corrects it (RB, 21-Dec-2026), anywhere in the Run's
+  // month, and says why. The change says it was made after the day (retrospective), beside who made it and when.
+  const over = date < todayIST()
+  if (over && role !== 'Chief Executive') ctx.reject(`${date} is over: its sales are in, so its forecast is not changed; only the Chief Executive corrects a day already over`, { forecast_date: 'Today or later' })
+  if (over && !String(row.explanation ?? '').trim()) ctx.reject(`${date} is over: say why its forecast is corrected after the day`, { explanation: 'Required' })
+  row.retrospective = over
   const [d] = await ctx.documents.list!('forecasting.forecast_line_day', { fields: ['forecast_value_before_tax', 'forecast_qty'],
     filters: [['run_id', '=', row.run_id], ['store_code', '=', row.store_code], ['subcategory_name', '=', row.subcategory_name], ['forecast_date', '=', date]], limit_page_length: 1 })
   if (!d) ctx.reject(`${String(row.subcategory_name)} has no Feather Forecast for ${date} in Run ${String(row.run_id)}`)
@@ -277,7 +283,12 @@ async function moveChange(ctx: Context) {
     filters: [['run_id', '=', old?.run_id], ['store_code', '=', old?.store_code], ['subcategory_name', '=', old?.subcategory_name]], limit_page_length: 1 })
   if (!line) ctx.reject('This change\'s line is not in its Run')
   // the settled rule (27-Nov-2026, kept on 29-Nov): the Store Manager of the line's store decides; nobody above them
-  await reviewer(ctx, line, as === 'proposer' ? 'change' : to === 'rejected' ? 'send_back' : 'approve', { row: old })
+  const who = await reviewer(ctx, line, as === 'proposer' ? 'change' : to === 'rejected' ? 'send_back' : 'approve', { row: old })
+  // A day already over is the Chief Executive's alone (RB, 21-Dec-2026): taking back, replacing or deciding a change on
+  // that day moves the day too, so it is refused to anyone else, as making one is (dayOf).
+  const changeDay = old?.forecast_date instanceof Date ? old.forecast_date.toISOString().slice(0, 10) : String(old?.forecast_date ?? '').slice(0, 10)
+  if (old?.change_scope === 'day' && changeDay && changeDay < todayIST() && who.role !== 'Chief Executive')
+    ctx.reject(`${changeDay} is over: only the Chief Executive changes a day already over, a change on it included`)
   // a decision is the signed-in person's, whatever the page sent; a proposer's own move leaves the decision alone
   if (undoing) Object.assign(row, { decided_by: null, decided_at: null, decision_note: null })
   else if (deciding) {

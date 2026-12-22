@@ -148,8 +148,9 @@ describe('a change on the managers\' pages (#1442)', () => {
       : table === 'forecasting.reason' ? REASONS : []
     return rows.filter(r => match(r, args.filters))
   }
-  // Kids Jean's 18th and 19th in the Run's day copy (its month is ₹1,00,000)
+  // Kids Jean's 15th, 18th and 19th in the Run's day copy (its month is ₹1,00,000)
   const DAYS = [
+    { run_id: 'r', store_code: '9001', subcategory_name: 'Kids Jean', forecast_date: '2026-12-15', forecast_value_before_tax: 4000, forecast_qty: 4 },
     { run_id: 'r', store_code: '9001', subcategory_name: 'Kids Jean', forecast_date: '2026-12-18', forecast_value_before_tax: 3000, forecast_qty: 3 },
     { run_id: 'r', store_code: '9001', subcategory_name: 'Kids Jean', forecast_date: '2026-12-19', forecast_value_before_tax: 5000, forecast_qty: 5 },
   ]
@@ -276,6 +277,42 @@ describe('a change on the managers\' pages (#1442)', () => {
       await expect(call('forecasting.forecast_change', 'u_omar', day({ forecast_date: '2027-01-02' }))).rejects.toThrow(/not in this Run's month/)
       await expect(call('forecasting.forecast_change', 'u_omar', day({ forecast_date: '2026-12-15' }))).rejects.toThrow(/2026-12-15 is over/)
       await expect(call('forecasting.forecast_change', 'u_omar', day({ forecast_date: '2026-12-20' }))).rejects.toThrow(/no Feather Forecast for 2026-12-20/)
+    })
+    // RB, 21-Dec-2026: the Chief Executive corrects a day already over, anywhere in the Run's month, and says why
+    describe('a day already over', () => {
+      const past = (more: Record<string, unknown> = {}) => day({ forecast_date: '2026-12-15', explanation: 'December re-plan: store day corrected', ...more })
+      it('is corrected by the Chief Executive alone, final, and marked made after the day', async () => {
+        await expect(call('forecasting.forecast_change', 'u_lena', past())).resolves.toMatchObject({ proposed_by_role: 'Chief Executive', change_status: 'approved',
+          forecast_date: '2026-12-15', engine_value_before_tax: 4000, changed_value_before_tax: 4800, retrospective: true })
+        await expect(call('forecasting.forecast_change', 'u_lena', past({ change_method: 'set_value', set_value_before_tax: 2500, change_percent: null })))
+          .resolves.toMatchObject({ changed_value_before_tax: 2500, changed_qty: 2.5, retrospective: true })
+      })
+      it('stays closed to every other role, however they would otherwise change the day', async () => {
+        await expect(call('forecasting.forecast_change', 'u_omar', past())).rejects.toThrow(/2026-12-15 is over.*only the Chief Executive/)
+        await expect(call('forecasting.forecast_change', 'u_priya', past())).rejects.toThrow(/only the Chief Executive/)
+        await expect(call('forecasting.forecast_change', 'u_tara', past())).rejects.toThrow(/A Team Leader changes the whole month/)
+      })
+      it('needs a comment, whatever reasons are ticked', async () => {
+        await expect(call('forecasting.forecast_change', 'u_lena', past({ explanation: '  ', reasons: given('forecast_or_target_off') })))
+          .rejects.toThrow(/2026-12-15 is over: say why/)
+      })
+      it("stays inside the Run's month", async () => {
+        await expect(call('forecasting.forecast_change', 'u_lena', past({ forecast_date: '2026-11-30' }))).rejects.toThrow(/not in this Run's month/)
+      })
+      it('is taken back by the Chief Executive alone: withdrawing a change on a closed day moves that day too', async () => {
+        const made = (by: string, role: string, date: string) => ({ ...past({ forecast_date: date }), row_id: 'D-1', created_by: by, proposed_by_role: role,
+          change_status: 'approved', engine_value_before_tax: 4000, changed_value_before_tax: 4800, decided_by: null, decided_at: null, decision_note: null })
+        await expect(call('forecasting.forecast_change', 'u_omar', { change_status: 'withdrawn' }, made('u_omar', 'Store Manager', '2026-12-15')))
+          .rejects.toThrow(/2026-12-15 is over: only the Chief Executive changes a day already over/)
+        await expect(call('forecasting.forecast_change', 'u_omar', { change_status: 'withdrawn' }, made('u_omar', 'Store Manager', '2026-12-19')))
+          .resolves.toMatchObject({ change_status: 'withdrawn' })
+        await expect(call('forecasting.forecast_change', 'u_lena', { change_status: 'withdrawn' }, made('u_lena', 'Chief Executive', '2026-12-15')))
+          .resolves.toMatchObject({ change_status: 'withdrawn' })
+      })
+      it('leaves a change for today or later, and a month change, unmarked', async () => {
+        await expect(call('forecasting.forecast_change', 'u_lena', day({ explanation: 'x' }))).resolves.toMatchObject({ retrospective: false })
+        await expect(call('forecasting.forecast_change', 'u_lena', { ...ask, explanation: 'x' })).resolves.toMatchObject({ retrospective: false })
+      })
     })
     it('goes by the day in India: a day is over once it ends there', async () => {
       vi.setSystemTime(new Date('2026-12-18T20:00:00Z')) // 19-Dec, 01:30 IST

@@ -1,7 +1,7 @@
 // #1509: the Change total form's first paint, and the new total a box's text asks for. Rendered to markup (no
 // browser); the spread, the reasons by direction and the comment rule are tested where they live (totals.test.ts,
 // reasons.test.ts, server.test.ts).
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { Line } from './model'
 import { TotalChangeForm, totalFrom } from './TotalChangeForm'
@@ -47,6 +47,24 @@ describe('the Change total form (#1509)', () => {
     const html = text(renderToStaticMarkup(<TotalChangeForm {...props} days={days} />))
     expect(html).toContain('Whole month Some days')
     expect(html).toContain('Change the total · Store LKS')
+  })
+  describe('days already over (RB, 21-Dec-2026)', () => {
+    afterEach(() => { vi.useRealTimers() })
+    const form = (pastDays?: boolean) => {
+      vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-21T06:00:00Z'))
+      const days = { horizon: '2026-12-01', load: async () => new Map(), onSave: async () => {}, pastDays }
+      return renderToStaticMarkup(<DayTotalForm path={[['Store', 'LKS']]} words="Store LKS" lines={lines} days={days} onCancel={() => {}} />)
+    }
+    it("opens on the Run's first day for the Chief Executive, saying a closed day is a correction after it", () => {
+      const html = form(true)
+      expect(html).toContain('min="2026-12-01"')
+      expect(text(html)).toContain('Any day from 01-Dec-2026 to 31-Dec-2026: a day before today (21-Dec-2026) has its sales in, so changing it is a correction after the day.')
+    })
+    it('opens on today for everyone else', () => {
+      const html = form()
+      expect(html).toContain('min="2026-12-21"')
+      expect(text(html)).toContain('From today (21-Dec-2026) to 31-Dec-2026: a day already over has its sales in.')
+    })
   })
   it("asks for the days first, from today: a day already over has its sales in", () => {
     const days = { horizon: '2099-12-01', load: async () => new Map(), onSave: async () => {} }

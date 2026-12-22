@@ -10,7 +10,8 @@ import type { Chain } from './chainData'
 import { proposalPills } from './Proposals'
 import { chainWrites, keyOf, loadViewerState, type ChangeRow } from './chainWrites'
 import { listCopy } from '../api'
-import { dayDelta, evenDays, type DayChange, type DayForecasts } from './dayTotals'
+import { evenDays, lastOfMonth, type DayChange, type DayForecasts } from './dayTotals'
+import { lineFinal, type MonthChange } from './editedDays'
 import type { TreeTotals } from './ReviewTree'
 import type { DayTotalChange } from './TotalChangeForm'
 import { parseBatch, totalWords, type TotalLevel } from './totals'
@@ -115,12 +116,21 @@ export function useChainReview(initial: ProposalItem[], live?: Live) {
     },
   }
   const byLine = new Map(proposals.map(p => [p.line, p]))
-  /** What the viewer's own change, else an approved one, adds to a line's Feather Forecast; with no month set to a
-   *  total, what the viewer's day changes add (a month total stands: its other days make room). */
-  const deltaOf = (l: Line) => {
+  /** The month change standing on a line: the viewer's own, else an approved one; a ± % only while its number is the
+   *  one the % gave (an approver's own number is a month total). */
+  const monthOf = (l: Line): MonthChange | null => {
     const p = byLine.get(l.rowId), own = state.answers[l.rowId]
-    if (own?.status === 'change_proposed' && own.value != null) return own.value - l.fc
-    return p?.state === 'approved' && p.final != null ? p.final - l.fc : dayDelta(state.days?.[l.rowId], false)
+    if (own?.status === 'change_proposed' && own.value != null)
+      return own.change?.scope === 'month' && own.change.method === 'percent' ? { method: 'percent', percent: own.change.percent } : { method: 'set_value', value: own.value }
+    if (p?.state !== 'approved' || p.final == null) return null
+    return p.change?.scope === 'month' && p.change.method === 'percent' && p.final === p.proposed ? { method: 'percent', percent: p.change.percent } : { method: 'set_value', value: p.final }
+  }
+  const daysInMonth = live ? Number(lastOfMonth(live.chain.horizon).slice(8, 10)) : 31
+  /** What a line's changes add to its Feather Forecast, by the one rule the warehouse uses too (editedDays.ts): a day
+   *  change sets its day, the month change covers the other days, a month total stands. */
+  const deltaOf = (l: Line) => {
+    const days = state.days?.[l.rowId] ?? []
+    return lineFinal(l.fc, monthOf(l), days, days.length >= daysInMonth) - l.fc
   }
   /** Each line's Feather Forecast by day from `from` to `to`, from the Run's day copy (the server reads the same). */
   const loadDays = async (ls: Line[], from: string, to: string): Promise<DayForecasts> => {
@@ -148,7 +158,9 @@ export function useChainReview(initial: ProposalItem[], live?: Live) {
     onSave: c => actions.proposeTotal!(c), onWithdraw: b => actions.withdrawBatch!(b),
     // totals also move some days: a real Run's day copy gives each line's day; the made-up chain, which has none,
     // spreads each line's month evenly over its days
-    ...(live ? { days: { horizon: live.chain.horizon, load: real ? loadDays : evenDays(live.chain.horizon), onSave: (c: DayTotalChange) => actions.proposeDays!(c) } } : {}),
+    // the Chief Executive also corrects days already over (the server allows them alone)
+    ...(live ? { days: { horizon: live.chain.horizon, load: real ? loadDays : evenDays(live.chain.horizon), onSave: (c: DayTotalChange) => actions.proposeDays!(c),
+      pastDays: live.role === 'Chief Executive' } } : {}),
   })
   return {
     proposals, proposalOf, proposalActions, state, actions, totals,

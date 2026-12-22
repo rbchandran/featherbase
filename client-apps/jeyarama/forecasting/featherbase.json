@@ -2575,6 +2575,24 @@
       "fromVersion": "0.20.13",
       "toVersion": "0.20.14",
       "operations": []
+    },
+    {
+      "id": "retrospective_day_changes",
+      "fromVersion": "0.20.14",
+      "toVersion": "0.20.15",
+      "operations": [
+        {
+          "kind": "addColumn",
+          "table": "forecasting.forecast_change",
+          "column": {
+            "column_name": "retrospective",
+            "label": "Made after the day",
+            "column_type": "Check",
+            "read_only": true,
+            "description": "A day change made after its day was over: the Chief Executive's correction, with its comment. Set by the server."
+          }
+        }
+      ]
     }
   ],
   "tables": [
@@ -3066,6 +3084,13 @@
           "column_name": "subcategory_code",
           "label": "Subcategory code",
           "column_type": "Data"
+        },
+        {
+          "column_name": "retrospective",
+          "label": "Made after the day",
+          "column_type": "Check",
+          "read_only": true,
+          "description": "A day change made after its day was over: the Chief Executive's correction, with its comment. Set by the server."
         }
       ],
       "title_column": "subcategory_name"
